@@ -47,11 +47,15 @@ server/ # server actions, db queries
 
 ## Current status
 
-- [ ] Project setup ✓
-- [ ] CLAUDE.md ✓
-- [ ] Auth (NextAuth)
-- [ ] Database schema
-- [ ] Teacher dashboard
-- [ ] AI course generation
+- [x] Project setup
+- [x] CLAUDE.md
+- [x] TypeScript types
+- [x] Mock data
+- [x] Teacher dashboard (stats, project list, detail)
+- [x] AI course generation (mock response)
+- [x] localStorage persistence + useProjects hook
 - [ ] Learner flow
 - [ ] Quiz engine
+- [ ] Real Anthropic API integration
+- [ ] Auth (NextAuth)
+- [ ] Database schema (Drizzle + Postgres)
