@@ -26,7 +26,7 @@ export default function ProjectCard({ project }: Props): JSX.Element {
       <p className="mt-2 line-clamp-2 text-sm text-zinc-500">
         {project.description}
       </p>
-      <p className="mt-4 text-xs text-zinc-400">Due {dueDate}</p>
+      <p className="mt-4 text-xs text-zinc-400" suppressHydrationWarning>Due {dueDate}</p>
     </Link>
   );
 }

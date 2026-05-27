@@ -1,6 +1,6 @@
 "use client";
 // Manages quiz state machine and persists attempt — needs useState
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { JSX } from "react";
 import { QUIZ_QUESTIONS } from "@/src/lib/quiz-questions";
 import {
@@ -17,37 +17,44 @@ import QuizPartialResults from "./QuizPartialResults";
 
 type Props = { projectId: string; courseId: string };
 
+type QuizState = {
+  phase: QuizPhase;
+  questionIndex: number;
+  answers: QuizAnswer[];
+  loadedScore: number | null;
+};
+
+const DEFAULT_STATE: QuizState = {
+  phase: "asking",
+  questionIndex: 0,
+  answers: [],
+  loadedScore: null,
+};
+
 const STUDENT_ID = "student-002";
 
 export default function QuizEngine({ projectId, courseId }: Props): JSX.Element {
-  // Lazy initialisers read localStorage once on mount — safe for SSR via window guard in getInitialQuizState
-  const [phase, setPhase] = useState<QuizPhase>(
-    () => getInitialQuizState(courseId, STUDENT_ID).phase,
-  );
-  const [questionIndex, setQuestionIndex] = useState<number>(
-    () => getInitialQuizState(courseId, STUDENT_ID).questionIndex,
-  );
-  const [answers, setAnswers] = useState<QuizAnswer[]>(
-    () => getInitialQuizState(courseId, STUDENT_ID).answers,
-  );
-  const [loadedScore, setLoadedScore] = useState<number | null>(
-    () => getInitialQuizState(courseId, STUDENT_ID).loadedScore,
-  );
+  const [quiz, setQuiz] = useState<QuizState>(DEFAULT_STATE);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
 
+  useEffect(() => {
+    // Reading localStorage after hydration — intentional external store sync
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setQuiz(getInitialQuizState(courseId, STUDENT_ID));
+  }, [courseId]);
+
+  const { phase, questionIndex, answers, loadedScore } = quiz;
   const total = QUIZ_QUESTIONS.length;
 
   function handleConfirm(): void {
     if (selectedOption === null) return;
-    const isCorrect =
-      selectedOption === QUIZ_QUESTIONS[questionIndex].correctIndex;
+    const isCorrect = selectedOption === QUIZ_QUESTIONS[questionIndex].correctIndex;
     const updated: QuizAnswer[] = [
       ...answers,
       { selectedIndex: selectedOption, isCorrect },
     ];
-    setAnswers(updated);
     saveQuizProgress(courseId, STUDENT_ID, updated);
-    setPhase("reviewing");
+    setQuiz((prev) => ({ ...prev, answers: updated, phase: "reviewing" }));
   }
 
   function handleNext(): void {
@@ -62,30 +69,29 @@ export default function QuizEngine({ projectId, courseId }: Props): JSX.Element 
         completedAt: new Date(),
       });
       clearQuizProgress(courseId, STUDENT_ID);
-      setLoadedScore(correctCount);
-      setPhase("finished");
+      setQuiz((prev) => ({ ...prev, phase: "finished", loadedScore: correctCount }));
     } else {
-      setQuestionIndex((i) => i + 1);
       setSelectedOption(null);
-      setPhase("asking");
+      setQuiz((prev) => ({
+        ...prev,
+        phase: "asking",
+        questionIndex: prev.questionIndex + 1,
+      }));
     }
   }
 
   function handleContinue(): void {
-    setPhase("asking");
+    setQuiz((prev) => ({ ...prev, phase: "asking" }));
   }
 
   function handleViewResults(): void {
-    setPhase("partial-results");
+    setQuiz((prev) => ({ ...prev, phase: "partial-results" }));
   }
 
   function handleRetry(): void {
     clearQuizProgress(courseId, STUDENT_ID);
-    setQuestionIndex(0);
-    setPhase("asking");
     setSelectedOption(null);
-    setAnswers([]);
-    setLoadedScore(null);
+    setQuiz(DEFAULT_STATE);
   }
 
   if (phase === "finished") {

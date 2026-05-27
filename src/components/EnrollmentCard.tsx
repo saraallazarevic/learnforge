@@ -46,7 +46,7 @@ export default function EnrollmentCard({
           />
         </div>
       </div>
-      <p className="mt-3 text-xs text-zinc-400">Due {dueDate}</p>
+      <p className="mt-3 text-xs text-zinc-400" suppressHydrationWarning>Due {dueDate}</p>
     </Link>
   );
 }

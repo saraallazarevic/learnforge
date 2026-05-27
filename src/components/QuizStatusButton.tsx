@@ -1,6 +1,6 @@
 "use client";
 // Reads localStorage on mount — cannot be a server component
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { JSX } from "react";
 import Link from "next/link";
 import { loadQuizProgress, loadQuizAttempt } from "@/src/lib/quiz-storage";
@@ -36,7 +36,13 @@ export default function QuizStatusButton({
   courseId,
   quizHref,
 }: Props): JSX.Element {
-  const [status] = useState<Status>(() => readStatus(courseId));
+  const [status, setStatus] = useState<Status>({ kind: "not-started" });
+
+  useEffect(() => {
+    // Reading localStorage after hydration — intentional external store sync
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStatus(readStatus(courseId));
+  }, [courseId]);
   const total = QUIZ_QUESTIONS.length;
 
   if (status.kind === "completed") {
