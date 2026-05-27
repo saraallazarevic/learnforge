@@ -54,8 +54,9 @@ server/ # server actions, db queries
 - [x] Teacher dashboard (stats, project list, detail)
 - [x] AI course generation (mock response)
 - [x] localStorage persistence + useProjects hook
-- [ ] Learner flow
-- [ ] Quiz engine
-- [ ] Real Anthropic API integration
+- [x] Learner flow
+- [x] Quiz engine
 - [ ] Auth (NextAuth)
 - [ ] Database schema (Drizzle + Postgres)
+
+https://github.com/saraallazarevic/learnforge.git
