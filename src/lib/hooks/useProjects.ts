@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { AssessmentProject } from "@/src/types";
 import { assessmentProjects as MOCK_PROJECTS } from "@/src/lib/mock-data";
 
@@ -36,11 +36,10 @@ export function useProjects(): {
   projects: AssessmentProject[];
   addProject: (project: AssessmentProject) => void;
 } {
-  const [stored, setStored] = useState<AssessmentProject[]>([]);
-
-  useEffect(() => {
-    setStored(readFromStorage());
-  }, []);
+  // Lazy initializer: safe for SSR (localStorage is browser-only)
+  const [stored, setStored] = useState<AssessmentProject[]>(() =>
+    typeof window === "undefined" ? [] : readFromStorage(),
+  );
 
   const mockIds = new Set(MOCK_PROJECTS.map((p) => p.id));
   const uniqueStored = stored.filter((p) => !mockIds.has(p.id));
